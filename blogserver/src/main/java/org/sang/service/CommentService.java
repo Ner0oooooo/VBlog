@@ -14,8 +14,14 @@ public interface CommentService {
     // 根据文章ID获取评论列表
     List<Comment> getCommentsByArticleId(Long articleId);
 
+    // 根据文章ID和用户ID获取评论列表
+    List<Comment> getCommentsByArticleIdAndUserId(Long articleId, Long userId);
+
     // 根据评论ID获取评论
     Comment getCommentById(Long commentId);
+
+    // 更新评论
+    int updateComment(Comment comment);
 
     // 更新评论状态（显示/隐藏）
     int updateCommentStatus(Long commentId, Integer status);

@@ -12,6 +12,14 @@
         INNER JOIN user u ON c.userId = u.id 
         WHERE c.articleId = #{articleId} AND c.status = 1 
         ORDER BY c.createTime ASC  
+    </select> 
+    
+    <select id="getCommentsByArticleIdAndUserId" parameterType="map" resultType="org.sang.bean.Comment">
+        SELECT c.*, u.nickname, u.avatar 
+        FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        WHERE c.articleId = #{articleId} AND c.userId = #{userId} AND c.status = 1 
+        ORDER BY c.createTime ASC  
     </select>  
   
     <select id="getCommentById" parameterType="Long" resultType="org.sang.bean.Comment">
