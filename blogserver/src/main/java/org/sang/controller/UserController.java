@@ -1,7 +1,6 @@
 package org.sang.controller;
 
 import org.sang.bean.RespBean;
-import org.sang.bean.User;
 import org.sang.service.UserService;
 import org.sang.utils.Util;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,9 +8,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -24,24 +20,9 @@ public class UserController {
     @Autowired
     UserService userService;
 
-    @GetMapping("/currentUserName")
-    public ResponseEntity<String> currentUserName() {
-        User user = Util.getCurrentUser();
-        if (user != null) {
-            return ResponseEntity.ok(user.getNickname());
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("未登录");
-        }
-    }
-
-    @GetMapping("/currentUser")
-    public ResponseEntity<User> currentUser() {
-        User user = Util.getCurrentUser();
-        if (user != null) {
-            return ResponseEntity.ok(user);
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-        }
+    @RequestMapping("/currentUserName")
+    public String currentUserName() {
+        return Util.getCurrentUser().getNickname();
     }
 
     @RequestMapping("/currentUserId")

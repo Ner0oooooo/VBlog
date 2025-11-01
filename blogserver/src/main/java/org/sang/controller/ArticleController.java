@@ -80,19 +80,6 @@ public class ArticleController {
         return map;
     }
 
-    @GetMapping("/my")
-    public Map<String, Object> getMyArticles(@RequestParam(value = "state", defaultValue = "1") Integer state,
-                                             @RequestParam(value = "page", defaultValue = "1") Integer page,
-                                             @RequestParam(value = "count", defaultValue = "6") Integer count,
-                                             String keywords) {
-        int totalCount = articleService.getArticleCountByState(state, Util.getCurrentUser().getId(), keywords);
-        List<Article> articles = articleService.getArticleByState(state, page, count, keywords);
-        Map<String, Object> map = new HashMap<>();
-        map.put("totalCount", totalCount);
-        map.put("articles", articles);
-        return map;
-    }
-
     @RequestMapping(value = "/{aid}", method = RequestMethod.GET)
     public Article getArticleById(@PathVariable Long aid) {
         return articleService.getArticleById(aid);

@@ -100,20 +100,13 @@
         totalCount: -1,
         pageSize: 6,
         keywords: '',
-        dustbinData: [],
-        isAdmin: false
+        dustbinData: []
       }
     },
     mounted: function () {
       var _this = this;
       this.loading = true;
-      // 检查当前用户是否为管理员
-      getRequest("/isAdmin").then(resp => {
-        if (resp.status == 200) {
-          _this.isAdmin = resp.data;
-          _this.loadBlogs(1, this.pageSize);
-        }
-      });
+      this.loadBlogs(1, this.pageSize);
       var _this = this;
       window.bus.$on('blogTableReload', function () {
         _this.loading = true;
@@ -143,16 +136,10 @@
       loadBlogs(page, count){
         var _this = this;
         var url = '';
-        if (this.isAdmin) {
-          // 管理员可以查看所有文章
-          if (this.state == -2) {
-            url = "/admin/article/all" + "?page=" + page + "&count=" + count + "&keywords=" + this.keywords;
-          } else {
-            url = "/article/all?state=" + this.state + "&page=" + page + "&count=" + count + "&keywords=" + this.keywords;
-          }
+        if (this.state == -2) {
+          url = "/admin/article/all" + "?page=" + page + "&count=" + count + "&keywords=" + this.keywords;
         } else {
-          // 普通用户只能查看自己的文章
-          url = "/article/my?state=" + this.state + "&page=" + page + "&count=" + count + "&keywords=" + this.keywords;
+          url = "/article/all?state=" + this.state + "&page=" + page + "&count=" + count + "&keywords=" + this.keywords;
         }
         getRequest(url).then(resp=> {
           _this.loading = false;

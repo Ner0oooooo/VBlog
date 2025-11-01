@@ -44,7 +44,4 @@ public interface CommentMapper {
 
     // 获取评论总数（管理端）
     int getCommentCount(@Param("keywords") String keywords);
-
-    // 根据文章ID和用户ID获取评论列表（普通用户）
-    List<Comment> getCommentsByArticleIdAndUserId(@Param("articleId") Long articleId, @Param("userId") Long userId);
 }

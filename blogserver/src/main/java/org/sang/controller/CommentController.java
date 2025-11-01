@@ -23,9 +23,6 @@ public class CommentController {
     @Autowired
     private CommentService commentService;
 
-    @Autowired
-    private UserService userService;
-
     /**
      * 添加评论
      *
@@ -55,17 +52,7 @@ public class CommentController {
      */
     @RequestMapping(value = "/article/{articleId}", method = RequestMethod.GET)
     public Map<String, Object> getCommentsByArticleId(@PathVariable Long articleId) {
-        User currentUser = Util.getCurrentUser();
-        List<Comment> comments;
-        if (currentUser == null) {
-            comments = null;
-        } else if (userService.isAdmin(currentUser.getId())) {
-            // 管理员获取所有评论
-            comments = commentService.getCommentsByArticleId(articleId);
-        } else {
-            // 普通用户获取自己的评论
-            comments = commentService.getCommentsByArticleIdAndUserId(articleId, currentUser.getId());
-        }
+        List<Comment> comments = commentService.getCommentsByArticleId(articleId);
         Map<String, Object> map = new HashMap<>();
         map.put("comments", comments);
         return map;
@@ -111,72 +98,6 @@ public class CommentController {
             return new RespBean("success", "取消点赞成功");
         } else {
             return new RespBean("error", "取消点赞失败");
-        }
-    }
-
-    /**
-     * 根据评论ID获取评论
-     *
-     * @param commentId 评论ID
-     * @return Comment
-     */
-    @RequestMapping(value = "/{commentId}", method = RequestMethod.GET)
-    public Comment getCommentById(@PathVariable Long commentId) {
-        User currentUser = Util.getCurrentUser();
-        Comment comment = commentService.getCommentById(commentId);
-        if (currentUser == null || (comment != null && !userService.isAdmin(currentUser.getId()) && !comment.getUserId().equals(currentUser.getId()))) {
-            return null;
-        }
-        return comment;
-    }
-
-    /**
-     * 更新评论
-     *
-     * @param commentId 评论ID
-     * @param comment   评论内容
-     * @return RespBean
-     */
-    @RequestMapping(value = "/{commentId}", method = RequestMethod.PUT)
-    public RespBean updateComment(@PathVariable Long commentId, @RequestBody Comment comment) {
-        User currentUser = Util.getCurrentUser();
-        if (currentUser == null) {
-            return new RespBean("error", "请先登录");
-        }
-        Comment existingComment = commentService.getCommentById(commentId);
-        if (existingComment == null || (!userService.isAdmin(currentUser.getId()) && !existingComment.getUserId().equals(currentUser.getId()))) {
-            return new RespBean("error", "没有权限修改该评论");
-        }
-        comment.setId(commentId);
-        int result = commentService.updateComment(comment);
-        if (result > 0) {
-            return new RespBean("success", "修改成功");
-        } else {
-            return new RespBean("error", "修改失败");
-        }
-    }
-
-    /**
-     * 删除评论
-     *
-     * @param commentId 评论ID
-     * @return RespBean
-     */
-    @RequestMapping(value = "/{commentId}", method = RequestMethod.DELETE)
-    public RespBean deleteComment(@PathVariable Long commentId) {
-        User currentUser = Util.getCurrentUser();
-        if (currentUser == null) {
-            return new RespBean("error", "请先登录");
-        }
-        Comment comment = commentService.getCommentById(commentId);
-        if (comment == null || (!userService.isAdmin(currentUser.getId()) && !comment.getUserId().equals(currentUser.getId()))) {
-            return new RespBean("error", "没有权限删除该评论");
-        }
-        int result = commentService.deleteComment(commentId);
-        if (result > 0) {
-            return new RespBean("success", "删除成功");
-        } else {
-            return new RespBean("error", "删除失败");
         }
     }
 
