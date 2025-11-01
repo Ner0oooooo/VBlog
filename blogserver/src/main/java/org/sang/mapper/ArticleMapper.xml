@@ -68,6 +68,9 @@
     <update id="updateArticleStateById" >
         UPDATE article SET state=#{state} WHERE id = #{articleId}
     </update>
+    <update id="updateArticleTop">
+        UPDATE article SET isTop=#{isTop} WHERE id=#{articleId}
+    </update>
     <delete id="deleteArticleById">
         DELETE FROM article WHERE id IN
         <foreach collection="aids" item="aid" open="(" close=")" separator=",">

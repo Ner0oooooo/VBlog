@@ -24,6 +24,7 @@ public interface ArticleMapper {
     int updateArticleState(@Param("aids") Long aids[], @Param("state") Integer state);
 
     int updateArticleStateById(@Param("articleId") Integer articleId, @Param("state") Integer state);
+    int updateArticleTop(@Param("articleId") Long articleId, @Param("isTop") Integer isTop);
 
     int deleteArticleById(@Param("aids") Long[] aids);
 

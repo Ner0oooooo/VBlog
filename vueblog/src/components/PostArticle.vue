@@ -86,16 +86,6 @@
           _this.$message({type: 'error', message: '页面加载失败!'})
         })
       }
-    },
-    components: {
-      mavonEditor
-    },
-    methods: {
-      cancelEdit(){
-        this.$router.go(-1)
-      },
-      saveBlog(state){
-        if (!(isNotNullORBlank(this.article.title, this.article.mdContent, this.article.cid))) {
           this.$message({type: 'error', message: '数据不能为空!'});
           return;
         }

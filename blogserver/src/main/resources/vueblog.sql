@@ -24,6 +24,7 @@ CREATE TABLE `article` (
   `editTime` datetime DEFAULT NULL,
   `state` int(11) DEFAULT NULL COMMENT '0表示草稿箱，1表示已发表，2表示已删除',
   `pageView` int(11) DEFAULT '0',
+  `isTop` int(11) DEFAULT '0' COMMENT '1表示置顶，0表示不置顶',
   PRIMARY KEY (`id`),
   KEY `cid` (`cid`),
   KEY `uid` (`uid`),

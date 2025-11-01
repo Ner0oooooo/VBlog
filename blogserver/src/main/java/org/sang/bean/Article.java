@@ -17,6 +17,7 @@ public class Article {
     private Timestamp publishDate;
     private Integer state;
     private Integer pageView;
+    private Integer isTop; // 1表示置顶，0表示不置顶
     private Timestamp editTime;
     private String[] dynamicTags;
     private String nickname;
@@ -150,5 +151,13 @@ public class Article {
 
     public void setPageView(Integer pageView) {
         this.pageView = pageView;
+    }
+
+    public Integer getIsTop() {
+        return isTop;
+    }
+
+    public void setIsTop(Integer isTop) {
+        this.isTop = isTop;
     }
 }
