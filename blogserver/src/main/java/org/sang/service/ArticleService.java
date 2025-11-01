@@ -117,6 +117,10 @@ public class ArticleService {
         return articleMapper.updateArticleStateById(articleId, 1); // 从回收站还原在原处
     }
 
+    public int updateArticleTop(Long articleId, Integer isTop) {
+        return articleMapper.updateArticleTop(articleId, isTop);
+    }
+
     public Article getArticleById(Long aid) {
         Article article = articleMapper.getArticleById(aid);
         articleMapper.pvIncrement(aid);

@@ -66,6 +66,15 @@
             type="danger"
             @click="handleDelete(scope.$index, scope.row)" v-if="showDelete">删除
           </el-button>
+          <el-button
+            size="mini"
+            type="warning"
+            @click="handleTop(scope.$index, scope.row)" v-if="showEdit && !scope.row.isTop">置顶
+          </el-button>
+          <el-button
+            size="mini"
+            @click="handleUnTop(scope.$index, scope.row)" v-if="showEdit && scope.row.isTop">取消置顶
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -101,19 +110,12 @@
         pageSize: 6,
         keywords: '',
         dustbinData: []
-      }
     },
     mounted: function () {
       var _this = this;
       this.loading = true;
       this.loadBlogs(1, this.pageSize);
-      var _this = this;
-      window.bus.$on('blogTableReload', function () {
-        _this.loading = true;
-        _this.loadBlogs(_this.currentPage, _this.pageSize);
-      })
-    },
-    methods: {
+      this.loadBlogs(1, this.pageSize);
       searchClick(){
         this.loadBlogs(1, this.pageSize);
       },
@@ -143,16 +145,10 @@
         }
         getRequest(url).then(resp=> {
           _this.loading = false;
-          if (resp.status == 200) {
-            _this.articles = resp.data.articles;
-            _this.totalCount = resp.data.totalCount;
-          } else {
-            _this.$message({type: 'error', message: '数据加载失败!'});
-          }
-        }, resp=> {
-          _this.loading = false;
-          if (resp.response.status == 403) {
-            _this.$message({type: 'error', message: resp.response.data});
+        if (this.state == -2) {
+          url = "/admin/article/all" + "?page=" + page + "&count=" + count + "&keywords=" + this.keywords;
+        } else {
+          url = "/article/all?state=" + this.state + "&page=" + page + "&count=" + count + "&keywords=" + this.keywords;
           } else {
             _this.$message({type: 'error', message: '数据加载失败!'});
           }
@@ -196,6 +192,60 @@
           _this.$message({
             type: 'info',
             message: '已取消还原'
+          });
+        });
+      },
+      handleTop(index, row) {
+        let _this = this;
+        this.$confirm('确定要置顶这篇文章吗？','提示',{
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        } ).then(() => {
+          _this.loading = true;
+          putRequest('/top/' + row.id).then(resp=> {
+            if (resp.status == 200) {
+              var data = resp.data;
+              _this.$message({type: data.status, message: data.msg});
+              if (data.status == 'success') {
+                window.bus.$emit('blogTableReload')//通过选项卡都重新加载数据
+              }
+            } else {
+              _this.$message({type: 'error', message: '置顶失败!'});
+            }
+            _this.loading = false;
+          });
+        }).catch(() => {
+          _this.$message({
+            type: 'info',
+            message: '已取消置顶'
+          });
+        });
+      },
+      handleUnTop(index, row) {
+        let _this = this;
+        this.$confirm('确定要取消置顶这篇文章吗？','提示',{
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        } ).then(() => {
+          _this.loading = true;
+          putRequest('/untop/' + row.id).then(resp=> {
+            if (resp.status == 200) {
+              var data = resp.data;
+              _this.$message({type: data.status, message: data.msg});
+              if (data.status == 'success') {
+                window.bus.$emit('blogTableReload')//通过选项卡都重新加载数据
+              }
+            } else {
+              _this.$message({type: 'error', message: '取消置顶失败!'});
+            }
+            _this.loading = false;
+          });
+        }).catch(() => {
+          _this.$message({
+            type: 'info',
+            message: '已取消操作'
           });
         });
       },
