@@ -279,4 +279,39 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost`  VIEW `pvview` AS select s
 -- ----------------------------
 DROP VIEW IF EXISTS `totalpvview`;
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost`  VIEW `totalpvview` AS select sum(pageView) as totalPv,uid from article a group by uid ;
+
+-- ----------------------------
+-- Table structure for comment
+-- ----------------------------
+DROP TABLE IF EXISTS `comment`;
+CREATE TABLE `comment` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `articleId` int(11) NOT NULL COMMENT '文章ID',
+  `userId` int(11) NOT NULL COMMENT '用户ID',
+  `content` text NOT NULL COMMENT '评论内容',
+  `createTime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
+  `status` int(11) NOT NULL DEFAULT '1' COMMENT '状态：0-隐藏，1-显示',
+  PRIMARY KEY (`id`),
+  KEY `articleId` (`articleId`),
+  KEY `userId` (`userId`),
+  CONSTRAINT `comment_ibfk_1` FOREIGN KEY (`articleId`) REFERENCES `article` (`id`),
+  CONSTRAINT `comment_ibfk_2` FOREIGN KEY (`userId`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Table structure for comment_like
+-- ----------------------------
+DROP TABLE IF EXISTS `comment_like`;
+CREATE TABLE `comment_like` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `commentId` int(11) NOT NULL COMMENT '评论ID',
+  `userId` int(11) NOT NULL COMMENT '用户ID',
+  `createTime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '点赞时间',
+  PRIMARY KEY (`id`),
+  KEY `commentId` (`commentId`),
+  KEY `userId` (`userId`),
+  CONSTRAINT `comment_like_ibfk_1` FOREIGN KEY (`commentId`) REFERENCES `comment` (`id`),
+  CONSTRAINT `comment_like_ibfk_2` FOREIGN KEY (`userId`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
 SET FOREIGN_KEY_CHECKS=1;

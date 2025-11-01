@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>  
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">  
+<mapper namespace="org.sang.mapper.CommentMapper">  
+    <insert id="addComment" parameterType="org.sang.bean.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment (articleId, userId, content, createTime, status) 
+        VALUES (#{articleId}, #{userId}, #{content}, NOW(), 1)  
+    </insert>  
+  
+    <select id="getCommentsByArticleId" parameterType="Long" resultType="org.sang.bean.Comment">
+        SELECT c.*, u.nickname, u.avatar 
+        FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        WHERE c.articleId = #{articleId} AND c.status = 1 
+        ORDER BY c.createTime ASC  
+    </select> 
+    
+    <select id="getCommentsByArticleIdAndUserId" parameterType="map" resultType="org.sang.bean.Comment">
+        SELECT c.*, u.nickname, u.avatar 
+        FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        WHERE c.articleId = #{articleId} AND c.userId = #{userId} AND c.status = 1 
+        ORDER BY c.createTime ASC  
+    </select>  
+  
+    <select id="getCommentById" parameterType="Long" resultType="org.sang.bean.Comment">
+        SELECT c.*, u.nickname, u.avatar 
+        FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        WHERE c.id = #{commentId}  
+    </select>  
+  
+    <update id="updateCommentStatus">
+        UPDATE comment SET status = #{status} WHERE id = #{commentId}  
+    </update>  
+  
+    <delete id="deleteComment">
+        DELETE FROM comment WHERE id = #{commentId}  
+    </delete>  
+  
+    <insert id="addCommentLike" parameterType="org.sang.bean.CommentLike" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment_like (commentId, userId, createTime) 
+        VALUES (#{commentId}, #{userId}, NOW())  
+    </insert>  
+  
+    <delete id="deleteCommentLike">
+        DELETE FROM comment_like WHERE commentId = #{commentId} AND userId = #{userId}  
+    </delete>  
+  
+    <select id="getCommentLikeCount" parameterType="Long" resultType="int">
+        SELECT COUNT(*) FROM comment_like WHERE commentId = #{commentId}  
+    </select>  
+  
+    <select id="isCommentLiked" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM comment_like WHERE commentId = #{commentId} AND userId = #{userId}  
+    </select>  
+  
+    <select id="getAllComments" parameterType="map" resultType="org.sang.bean.Comment">
+        SELECT c.*, u.nickname, a.title 
+        FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        INNER JOIN article a ON c.articleId = a.id 
+        <if test="keywords != null and keywords != ''">
+            WHERE c.content LIKE CONCAT('%', #{keywords}, '%') OR u.nickname LIKE CONCAT('%', #{keywords}, '%') OR a.title LIKE CONCAT('%', #{keywords}, '%') 
+        </if>
+        ORDER BY c.createTime DESC 
+        LIMIT #{start}, #{count}  
+    </select>  
+  
+    <select id="getCommentCount" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM comment c 
+        INNER JOIN user u ON c.userId = u.id 
+        INNER JOIN article a ON c.articleId = a.id 
+        <if test="keywords != null and keywords != ''">
+            WHERE c.content LIKE CONCAT('%', #{keywords}, '%') OR u.nickname LIKE CONCAT('%', #{keywords}, '%') OR a.title LIKE CONCAT('%', #{keywords}, '%') 
+        </if>  
+    </select>  
+</mapper>

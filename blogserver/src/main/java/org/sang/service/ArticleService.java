@@ -93,7 +93,16 @@ public class ArticleService {
     public List<Article> getArticleByState(Integer state, Integer page, Integer count,String keywords) {
         int start = (page - 1) * count;
         Long uid = Util.getCurrentUser().getId();
-        return articleMapper.getArticleByState(state, start, count, uid,keywords);
+        // 检查用户是否为管理员
+        boolean isAdmin = Util.getCurrentUser().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_超级管理员"));
+        if (isAdmin) {
+            // 管理员可以查看所有文章
+            return articleMapper.getArticleByState(state, start, count, null, keywords);
+        } else {
+            // 普通用户只能查看自己的文章
+            return articleMapper.getArticleByState(state, start, count, uid, keywords);
+        }
     }
 
 //    public List<Article> getArticleByStateByAdmin(Integer page, Integer count,String keywords) {
@@ -102,10 +111,34 @@ public class ArticleService {
 //    }
 
     public int getArticleCountByState(Integer state, Long uid,String keywords) {
-        return articleMapper.getArticleCountByState(state, uid,keywords);
+        // 检查用户是否为管理员
+        boolean isAdmin = Util.getCurrentUser().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_超级管理员"));
+        if (isAdmin) {
+            // 管理员可以查看所有文章数量
+            return articleMapper.getArticleCountByState(state, null, keywords);
+        } else {
+            // 普通用户只能查看自己的文章数量
+            return articleMapper.getArticleCountByState(state, uid, keywords);
+        }
     }
 
     public int updateArticleState(Long[] aids, Integer state) {
+        // 检查用户是否为管理员或文章作者
+        boolean isAdmin = Util.getCurrentUser().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_超级管理员"));
+        
+        if (!isAdmin) {
+            // 普通用户只能修改自己的文章
+            for (Long aid : aids) {
+                Article article = articleMapper.getArticleById(aid);
+                if (article == null || !article.getUid().equals(Util.getCurrentUser().getId())) {
+                    // 如果有任何一篇文章不是当前用户的，返回0表示失败
+                    return 0;
+                }
+            }
+        }
+        
         if (state == 2) {
             return articleMapper.deleteArticleById(aids);
         } else {
@@ -114,6 +147,18 @@ public class ArticleService {
     }
 
     public int restoreArticle(Integer articleId) {
+        // 检查用户是否为管理员或文章作者
+        boolean isAdmin = Util.getCurrentUser().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_超级管理员"));
+        
+        if (!isAdmin) {
+            // 普通用户只能还原自己的文章
+            Article article = articleMapper.getArticleById(Long.valueOf(articleId));
+            if (article == null || !article.getUid().equals(Util.getCurrentUser().getId())) {
+                return 0;
+            }
+        }
+        
         return articleMapper.updateArticleStateById(articleId, 1); // 从回收站还原在原处
     }
 

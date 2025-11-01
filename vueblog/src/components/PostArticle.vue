@@ -66,26 +66,36 @@
       this.from = from;
       var _this = this;
       if (from != null && from != '' && from != undefined) {
-        var id = this.$route.query.id;
-        this.id = id;
-        this.loading = true;
-        getRequest("/article/" + id).then(resp=> {
-          _this.loading = false;
-          if (resp.status == 200) {
-            _this.article = resp.data;
-            var tags = resp.data.tags;
-            _this.article.dynamicTags = []
-            for (var i = 0; i < tags.length; i++) {
-              _this.article.dynamicTags.push(tags[i].tagName)
+          var id = this.$route.query.id;
+          this.id = id;
+          this.loading = true;
+          getRequest("/article/" + id).then(resp=> {
+            _this.loading = false;
+            if (resp.status == 200) {
+              _this.article = resp.data;
+              var tags = resp.data.tags;
+              _this.article.dynamicTags = []
+              for (var i = 0; i < tags.length; i++) {
+                _this.article.dynamicTags.push(tags[i].tagName)
+              }
+              // 检查当前用户是否为文章作者
+              getRequest("/currentUser").then(userResp => {
+                if (userResp.status == 200) {
+                  const currentUserId = userResp.data.id;
+                  if (currentUserId !== _this.article.uid) {
+                    _this.$message({ type: 'error', message: '您无权编辑此文章!' });
+                    _this.$router.push('/articleList');
+                  }
+                }
+              });
+            } else {
+              _this.$message({type: 'error', message: '页面加载失败!'})
             }
-          } else {
+          }, resp=> {
+            _this.loading = false;
             _this.$message({type: 'error', message: '页面加载失败!'})
-          }
-        }, resp=> {
-          _this.loading = false;
-          _this.$message({type: 'error', message: '页面加载失败!'})
-        })
-      }
+          })
+        }
     },
     components: {
       mavonEditor
